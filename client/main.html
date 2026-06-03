@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主播助手 - 智能聊天辅助</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="vip-overlay" id="vip-overlay">
+            <div class="vip-modal">
+                <div class="vip-header">
+                    <h2>VIP 会员</h2>
+                </div>
+                <div class="vip-content">
+                    <p>您的VIP会员已过期</p>
+                    <p class="price">¥300 / 月</p>
+                    <button class="vip-btn" onclick="handleRecharge()">立即充值</button>
+                    <p class="trial">新人注册赠送一个月试用期</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="top-bar">
+            <div class="account-section">
+                <div class="user-info">
+                    <span class="username" id="username">用户</span>
+                    <span class="vip-badge" id="vip-badge">VIP</span>
+                </div>
+                <button class="recharge-btn" onclick="showVipModal()">充值</button>
+            </div>
+            <div class="settings-btn" onclick="toggleSettings()">⚙️</div>
+        </div>
+
+        <div class="horizontal-area" id="horizontal-area">
+            <div class="left-panel" id="left-panel">
+                <div class="category-tabs" id="category-tabs">
+                    <button class="cat-tab active" data-category="greetings">欢迎语</button>
+                    <button class="cat-tab" data-category="thanks">感谢语</button>
+                    <button class="cat-tab" data-category="interaction">互动语</button>
+                    <button class="cat-tab" data-category="gift">求礼物</button>
+                </div>
+                <div class="script-display" id="script-display">
+                    <span class="script-text" id="script-text">欢迎各位大哥来到直播间！</span>
+                </div>
+            </div>
+            <div class="right-panel" id="right-panel">
+                <div class="welcome-area" id="welcome-area">
+                    <div class="welcome-item" id="welcome-item">
+                        <span class="welcome-name">欢迎大哥进入直播间</span>
+                    </div>
+                </div>
+                <div class="strategy-area" id="strategy-area">
+                    <div class="strategy-item" id="strategy-item">
+                        <span class="strategy-text">策略提示：当前无策略</span>
+                    </div>
+                </div>
+            </div>
+            <div class="horizontal-resizer" id="horizontal-resizer"></div>
+        </div>
+
+        <div class="vertical-area" id="vertical-area">
+            <div class="column col1" id="col1">
+                <div class="column-header">
+                    <h3>大哥列表</h3>
+                    <div class="sort-options">
+                        <button class="sort-btn active" data-sort="level">等级优先</button>
+                        <button class="sort-btn" data-sort="consumption">消费优先</button>
+                        <button class="sort-btn" data-sort="visits">访问优先</button>
+                    </div>
+                </div>
+                <div class="column-content" id="brothers-list">
+                    <div class="brother-card" data-id="1">
+                        <div class="brother-name">神秘大哥</div>
+                        <div class="brother-level">Lv.25</div>
+                        <div class="brother-stats">
+                            <span>🎁 5200</span>
+                            <span>👀 38</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column col2" id="col2">
+                <div class="column-header">
+                    <h3>大哥详情</h3>
+                </div>
+                <div class="column-content" id="brother-detail">
+                    <div class="detail-card">
+                        <div class="detail-header">
+                            <span class="detail-name">点击选择大哥</span>
+                            <span class="detail-level">Lv.0</span>
+                        </div>
+                        <div class="detail-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">累计消费</span>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">观看次数</span>
+                                <span class="stat-value">0</span>
+                            </div>
+                        </div>
+                        <div class="gift-history">
+                            <h4>礼物记录</h4>
+                            <div class="gift-list">暂无记录</div>
+                        </div>
+                        <div class="strategy-section">
+                            <h4>情绪递进策略</h4>
+                            <div class="strategy-timeline">
+                                <div class="timeline-item active" data-stage="0">
+                                    <span class="stage-dot"></span>
+                                    <span class="stage-label">破冰期</span>
+                                </div>
+                                <div class="timeline-item" data-stage="1">
+                                    <span class="stage-dot"></span>
+                                    <span class="stage-label">熟悉期</span>
+                                </div>
+                                <div class="timeline-item" data-stage="2">
+                                    <span class="stage-dot"></span>
+                                    <span class="stage-label">升温期</span>
+                                </div>
+                                <div class="timeline-item" data-stage="3">
+                                    <span class="stage-dot"></span>
+                                    <span class="stage-label">热恋期</span>
+                                </div>
+                                <div class="timeline-item" data-stage="4">
+                                    <span class="stage-dot"></span>
+                                    <span class="stage-label">稳固期</span>
+                                </div>
+                            </div>
+                            <div class="strategy-detail">
+                                <p class="strategy-suggestion">请选择大哥查看策略建议</p>
+                                <p class="strategy-action">当前操作：等待选择</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="column col3" id="col3">
+                <div class="column-header">
+                    <h3>历史聊天</h3>
+                </div>
+                <div class="column-content" id="chat-history">
+                    <div class="chat-empty">选择大哥查看聊天记录</div>
+                </div>
+                <div class="ai-reply-box">
+                    <div class="ai-reply-label">AI推荐回复</div>
+                    <div class="ai-reply-text" id="ai-reply-text">请选择大哥</div>
+                </div>
+            </div>
+
+            <div class="column col4" id="col4">
+                <div class="column-header">
+                    <h3>评论互动</h3>
+                </div>
+                <div class="column-content" id="comments-list">
+                    <div class="comment-empty">暂无评论</div>
+                </div>
+                <div class="comment-input">
+                    <input type="text" id="comment-input" placeholder="模拟评论...">
+                    <button class="send-btn" onclick="addComment()">发送</button>
+                </div>
+            </div>
+
+            <div class="column-resizer" id="resizer1"></div>
+            <div class="column-resizer" id="resizer2"></div>
+            <div class="column-resizer" id="resizer3"></div>
+        </div>
+
+        <div class="settings-panel" id="settings-panel">
+            <div class="settings-header">
+                <h3>全局设置</h3>
+                <button class="close-btn" onclick="toggleSettings()">✕</button>
+            </div>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label>顶部区域字体大小：</label>
+                    <input type="range" id="font-top" min="12" max="24" value="14">
+                    <span id="font-top-value">14px</span>
+                </div>
+                <div class="setting-item">
+                    <label>大哥列表字体大小：</label>
+                    <input type="range" id="font-col1" min="12" max="20" value="14">
+                    <span id="font-col1-value">14px</span>
+                </div>
+                <div class="setting-item">
+                    <label>大哥详情字体大小：</label>
+                    <input type="range" id="font-col2" min="12" max="20" value="14">
+                    <span id="font-col2-value">14px</span>
+                </div>
+                <div class="setting-item">
+                    <label>聊天记录字体大小：</label>
+                    <input type="range" id="font-col3" min="12" max="20" value="14">
+                    <span id="font-col3-value">14px</span>
+                </div>
+                <div class="setting-item">
+                    <label>评论区字体大小：</label>
+                    <input type="range" id="font-col4" min="12" max="20" value="14">
+                    <span id="font-col4-value">14px</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

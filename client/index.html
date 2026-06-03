@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主播助手 - 登录</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="container">
+        <div class="glow-container">
+            <div class="login-box">
+                <div class="logo-section">
+                    <div class="logo">
+                        <span class="logo-icon">AI</span>
+                    </div>
+                    <h1 class="title">主播助手</h1>
+                    <p class="subtitle">智能聊天辅助系统</p>
+                </div>
+                
+                <div class="form-container">
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('login')">登录</button>
+                        <button class="tab" onclick="switchTab('register')">注册</button>
+                    </div>
+                    
+                    <div id="login-form" class="form active">
+                        <div class="input-group">
+                            <label>用户名</label>
+                            <input type="text" id="login-username" placeholder="请输入用户名">
+                        </div>
+                        <div class="input-group">
+                            <label>密码</label>
+                            <input type="password" id="login-password" placeholder="请输入密码">
+                        </div>
+                        <button class="submit-btn" onclick="login()">登 录</button>
+                        <p class="hint">新人注册赠送一个月VIP试用期</p>
+                    </div>
+                    
+                    <div id="register-form" class="form">
+                        <div class="input-group">
+                            <label>用户名</label>
+                            <input type="text" id="reg-username" placeholder="请输入用户名">
+                        </div>
+                        <div class="input-group">
+                            <label>密码</label>
+                            <input type="password" id="reg-password" placeholder="请输入密码">
+                        </div>
+                        <div class="input-group">
+                            <label>确认密码</label>
+                            <input type="password" id="reg-password2" placeholder="请确认密码">
+                        </div>
+                        <button class="submit-btn" onclick="register()">注 册</button>
+                    </div>
+                </div>
+                
+                <div class="error-message" id="error-message"></div>
+            </div>
+        </div>
+        
+        <div class="particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+    </div>
+    
+    <script src="js/login.js"></script>
+</body>
+</html>
