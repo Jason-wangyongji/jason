@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>查看编辑工作人员</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: #f0f0f0;
+    color: #333;
+    font-size: 14px;
+  }
+  .page {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background-color: #f0f0f0;
+    position: relative;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    background-color: #fff;
+    position: relative;
+    font-size: 17px;
+    font-weight: 500;
+    border-bottom: 1px solid #eee;
+  }
+  .header .back {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #333;
+    cursor: pointer;
+  }
+  .header .dots {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+  .card {
+    background-color: #fff;
+    margin: 12px;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .form-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .form-item:last-child {
+    border-bottom: none;
+  }
+  .form-label {
+    width: 70px;
+    color: #333;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .form-input {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 14px;
+    outline: none;
+    background-color: #fff;
+  }
+  .form-input:focus {
+    border-color: #409eff;
+  }
+  .transfer-btn {
+    position: absolute;
+    right: 16px;
+    top: 12px;
+    background: linear-gradient(90deg, #7c3aed, #6d28d9);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .transfer-btn .icon {
+    font-size: 14px;
+  }
+  .phone-icon {
+    color: #4caf50;
+    font-size: 20px;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+  .stats-card {
+    background-color: #fff;
+    margin: 0 12px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .stats-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .stats-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stats-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+  }
+  .stats-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+  }
+  .stats-count {
+    font-size: 14px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .stats-count .arrow {
+    color: #999;
+  }
+  .stats-grid {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+  }
+  .stats-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stats-item-label {
+    font-size: 13px;
+    color: #666;
+  }
+  .stats-item-value {
+    font-size: 14px;
+    color: #333;
+  }
+  .stats-item-value.red {
+    color: #f44336;
+  }
+  .btn-group {
+    display: flex;
+    gap: 16px;
+    padding: 30px 16px;
+    margin-top: 20px;
+  }
+  .btn {
+    flex: 1;
+    height: 44px;
+    border: none;
+    border-radius: 22px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn-danger {
+    background-color: #e53935;
+    color: #fff;
+  }
+  .btn-primary {
+    background-color: #2962ff;
+    color: #fff;
+  }
+  .mask {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    display: none;
+  }
+  .mask.show {
+    display: block;
+  }
+  .bottom-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #fff;
+    border-radius: 16px 16px 0 0;
+    z-index: 101;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .bottom-sheet.show {
+    transform: translateY(0);
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    font-size: 16px;
+    font-weight: 500;
+    border-bottom: 1px solid #f0f0f0;
+    position: relative;
+  }
+  .sheet-close {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #999;
+    cursor: pointer;
+  }
+  .sheet-list {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+  }
+  .sheet-item:last-child {
+    border-bottom: none;
+  }
+  .radio {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+    margin-right: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sheet-item.selected .radio {
+    border-color: #2962ff;
+  }
+  .sheet-item.selected .radio::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #2962ff;
+  }
+  .sheet-item-text {
+    flex: 1;
+    font-size: 14px;
+    color: #333;
+  }
+  .sheet-footer {
+    padding: 12px 16px 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .sheet-confirm-btn {
+    width: 100%;
+    height: 44px;
+    background-color: #2962ff;
+    color: #fff;
+    border: none;
+    border-radius: 22px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .sheet-confirm-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+  .dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    background-color: #fff;
+    border-radius: 12px;
+    width: 80%;
+    max-width: 320px;
+    z-index: 102;
+    display: none;
+    opacity: 0;
+    transition: all 0.2s ease;
+  }
+  .dialog.show {
+    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .dialog-title {
+    padding: 20px 16px 10px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+  }
+  .dialog-content {
+    padding: 0 16px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+  }
+  .dialog-buttons {
+    display: flex;
+    border-top: 1px solid #f0f0f0;
+  }
+  .dialog-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    background: none;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .dialog-btn.cancel {
+    color: #666;
+    border-right: 1px solid #f0f0f0;
+  }
+  .dialog-btn.confirm {
+    color: #2962ff;
+    font-weight: 500;
+  }
+  .toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 200;
+    display: none;
+  }
+  .toast.show {
+    display: block;
+    animation: fadeInOut 2s ease;
+  }
+  @keyframes fadeInOut {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <span class="back">&#8249;</span>
+    查看编辑工作人员
+    <span class="dots">···</span>
+  </div>
+
+  <div class="card" style="position: relative;">
+    <button class="transfer-btn" id="transferBtn">
+      <span class="icon">♻</span>
+      权限转让
+    </button>
+    <div class="form-item">
+      <div class="form-label">姓名</div>
+      <input type="text" class="form-input" value="刘大伟">
+    </div>
+    <div class="form-item">
+      <div class="form-label">手机</div>
+      <input type="text" class="form-input" value="133695874485" style="flex: 1;">
+      <span class="phone-icon">📞</span>
+    </div>
+    <div class="form-item">
+      <div class="form-label">职务</div>
+      <input type="text" class="form-input" value="管理处长">
+    </div>
+    <div class="form-item">
+      <div class="form-label">部门</div>
+      <input type="text" class="form-input" value="资产管理处">
+    </div>
+  </div>
+
+  <div class="stats-card">
+    <div class="stats-header">
+      <div class="stats-header-left">
+        <div class="stats-avatar">✈</div>
+        <div class="stats-title">运营中</div>
+      </div>
+      <div class="stats-count">
+        358家
+        <span class="arrow">›</span>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stats-item">
+        <div class="stats-item-label">商家门店：323家</div>
+        <div class="stats-item-value red">收益：6489.00元</div>
+      </div>
+      <div class="stats-item">
+        <div class="stats-item-label">物业公司：2家</div>
+        <div class="stats-item-value red">收益：6489.00元</div>
+      </div>
+      <div class="stats-item">
+        <div class="stats-item-label">服务机构：13家</div>
+        <div class="stats-item-value">服务：2365人</div>
+      </div>
+      <div class="stats-item">
+        <div class="stats-item-label">军人驿站：0家</div>
+        <div class="stats-item-value">服务：0次</div>
+      </div>
+      <div class="stats-item">
+        <div class="stats-item-label">村居社区：1家</div>
+        <div class="stats-item-value">服务：1456户</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-danger">删除</button>
+    <button class="btn btn-primary">确认修改</button>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-header">
+    选择工作人员
+    <span class="sheet-close" id="sheetClose">×</span>
+  </div>
+  <div class="sheet-list" id="sheetList"></div>
+  <div class="sheet-footer">
+    <button class="sheet-confirm-btn" id="sheetConfirmBtn" disabled>确认</button>
+  </div>
+</div>
+
+<div class="dialog" id="confirmDialog">
+  <div class="dialog-title">确认转让</div>
+  <div class="dialog-content">确认转让权限吗？<br>转让后无法撤销</div>
+  <div class="dialog-buttons">
+    <button class="dialog-btn cancel" id="dialogCancel">取消</button>
+    <button class="dialog-btn confirm" id="dialogConfirm">确认</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">转让成功</div>
+
+<script>
+  var staffList = [
+    { id: 1, role: '客服经理', name: '王永吉', phone: '18273846393' },
+    { id: 2, role: '运营主管', name: '李明华', phone: '13876543210' },
+    { id: 3, role: '区域经理', name: '张建国', phone: '13912345678' },
+    { id: 4, role: '客服专员', name: '赵丽娟', phone: '13698765432' },
+    { id: 5, role: '行政助理', name: '陈思远', phone: '13756781234' }
+  ];
+
+  var selectedStaffId = null;
+
+  var transferBtn = document.getElementById('transferBtn');
+  var mask = document.getElementById('mask');
+  var bottomSheet = document.getElementById('bottomSheet');
+  var sheetClose = document.getElementById('sheetClose');
+  var sheetList = document.getElementById('sheetList');
+  var sheetConfirmBtn = document.getElementById('sheetConfirmBtn');
+  var confirmDialog = document.getElementById('confirmDialog');
+  var dialogCancel = document.getElementById('dialogCancel');
+  var dialogConfirm = document.getElementById('dialogConfirm');
+  var toast = document.getElementById('toast');
+
+  function renderSheetList() {
+    sheetList.innerHTML = '';
+    staffList.forEach(function(staff) {
+      var item = document.createElement('div');
+      item.className = 'sheet-item' + (selectedStaffId === staff.id ? ' selected' : '');
+      item.innerHTML = `
+        <div class="radio"></div>
+        <div class="sheet-item-text">${staff.role}-${staff.name}（${staff.phone}）</div>
+      `;
+      item.addEventListener('click', function() {
+        selectedStaffId = staff.id;
+        renderSheetList();
+        sheetConfirmBtn.disabled = false;
+      });
+      sheetList.appendChild(item);
+    });
+  }
+
+  function openBottomSheet() {
+    selectedStaffId = null;
+    sheetConfirmBtn.disabled = true;
+    renderSheetList();
+    mask.classList.add('show');
+    bottomSheet.classList.add('show');
+  }
+
+  function closeBottomSheet() {
+    mask.classList.remove('show');
+    bottomSheet.classList.remove('show');
+  }
+
+  function openConfirmDialog() {
+    confirmDialog.classList.add('show');
+  }
+
+  function closeConfirmDialog() {
+    confirmDialog.classList.remove('show');
+  }
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(function() {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+
+  transferBtn.addEventListener('click', openBottomSheet);
+  sheetClose.addEventListener('click', closeBottomSheet);
+  mask.addEventListener('click', function() {
+    if (confirmDialog.classList.contains('show')) {
+      closeConfirmDialog();
+    } else {
+      closeBottomSheet();
+    }
+  });
+
+  sheetConfirmBtn.addEventListener('click', function() {
+    if (selectedStaffId !== null) {
+      openConfirmDialog();
+    }
+  });
+
+  dialogCancel.addEventListener('click', closeConfirmDialog);
+
+  dialogConfirm.addEventListener('click', function() {
+    closeConfirmDialog();
+    closeBottomSheet();
+    showToast();
+  });
+</script>
+</body>
+</html>
