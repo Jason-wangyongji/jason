@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>优待承诺</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background-color: #f5f6f7;
+      color: #333;
+      font-size: 16px;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* 页面容器 */
+    .page-container {
+      background-color: #f5f6f7;
+      min-height: 100vh;
+      padding-top: 3.125rem;
+      padding-bottom: 3.125rem;
+    }
+
+    /* 顶部导航栏 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.125rem;
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 0.75rem;
+      box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.05);
+      z-index: 100;
+    }
+    .navbar__back {
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .navbar__title {
+      flex: 1;
+      text-align: center;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: #333;
+      margin-right: 2rem;
+    }
+
+    .main-content {
+      padding: 0.625rem;
+    }
+
+    /* 通用卡片样式 */
+    .card {
+      background-color: #ffffff;
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    /* 1. 商户基本信息卡片 */
+    .base-info-card {
+      padding: 0.75rem;
+      position: relative;
+    }
+    .info-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      margin-bottom: 0.625rem;
+    }
+    .merchant-img-wrapper {
+      width: 50px;
+      height: 50px;
+      border-radius: 0.375rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .merchant-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .merchant-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      /* 右侧留出标签空间，避免文字被标签遮挡 */
+      padding-right: 4.5rem;
+      min-width: 0;
+    }
+    .unit-name {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #333;
+      word-break: break-all;
+    }
+    .address-row {
+      display: flex;
+      align-items: center;
+      color: #909399;
+      font-size: 0.8125rem;
+    }
+    .icon-location {
+      margin-right: 0.1875rem;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* 联盟商户标签：贴合卡片右上内边缘 */
+    .merchant-tag {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 10;
+      background-color: #28a745;
+      color: #ffffff;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      padding: 0.1875rem 0.625rem;
+      white-space: nowrap;
+      /* 右上角、左下角圆角与卡片一致；左上角、右下角为 0 */
+      border-top-left-radius: 0;
+      border-top-right-radius: 0.5rem;
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0.5rem;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+      border-top: 1px solid #f0f0f0;
+    }
+    .divider-vertical {
+      width: 1px;
+      height: 1rem;
+      background-color: #e5e5e5;
+      margin: 0 0.5rem;
+    }
+    .stat-item {
+      flex: 1;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 0.8125rem;
+      color: #606266;
+      font-weight: 500;
+    }
+
+    /* 2. 优待列表卡片组 */
+    .discount-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      margin-bottom: 0.75rem;
+    }
+    .discount-item-card {
+      height: 5rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .discount-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.5rem;
+    }
+    .discount-combination {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      flex: 1.5;
+      min-width: 0;
+    }
+    .discount-rate {
+      font-size: 1.125rem;
+      font-weight: bold;
+      color: #f56c6c;
+      text-align: left;
+    }
+    .discount-type {
+      font-size: 0.875rem;
+      color: #333;
+      font-weight: 500;
+      text-align: left;
+      border-left: 0.125rem solid #409eff;
+      padding-left: 0.375rem;
+      margin-top: 0.125rem;
+    }
+    .service-count {
+      display: flex;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #606266;
+      flex: 1;
+      justify-content: flex-start;
+      padding-left: 0.3125rem;
+      min-width: 0;
+    }
+    .service-count span {
+      margin-left: 0.1875rem;
+    }
+    .discount-money {
+      font-size: 0.8125rem;
+      color: #f56c6c;
+      font-weight: 500;
+      flex: 1;
+      text-align: right;
+      padding-right: 0.3125rem;
+      white-space: nowrap;
+    }
+
+    /* 3. 定向优待卡片 */
+    .scene-card {
+      padding: 0.75rem;
+    }
+    .scene-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scene-label {
+      font-size: 0.875rem;
+      color: #333;
+      font-weight: bold;
+    }
+    .scene-value {
+      font-size: 0.8125rem;
+      color: #909399;
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <div class="navbar">
+    <div class="navbar__back" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </div>
+    <div class="navbar__title">优待承诺</div>
+  </div>
+
+  <div class="page-container">
+    <div class="main-content">
+
+      <!-- 商户基本信息卡片 -->
+      <div class="card base-info-card">
+        <div class="info-header">
+          <div class="merchant-img-wrapper">
+            <img class="merchant-img" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=a%20clean%20small%20shop%20storefront%20with%20glass%20door%20and%20awning%2C%20daytime%20urban%20street&image_size=square" alt="商家门店图片">
+          </div>
+          <div class="merchant-details">
+            <div class="unit-name">某某商家门店简称</div>
+            <div class="address-row">
+              <span class="icon-location">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#909399">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"></path>
+                </svg>
+              </span>
+              <span>安徽省阜阳市阜南县某某、 &nbsp; 3.25Km</span>
+            </div>
+          </div>
+        </div>
+        <!-- 联盟商户标签：贴合卡片右上内边缘 -->
+        <div class="merchant-tag">联盟商户</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value">已服务：279次</div>
+          </div>
+          <div class="divider-vertical"></div>
+          <div class="stat-item">
+            <div class="stat-value">最低 7.5 折</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 优待列表卡片组 -->
+      <div class="discount-list-container">
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">7.0 折</div>
+              <div class="discount-type">基干民兵</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 32 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">7.5 折</div>
+              <div class="discount-type">退役军人</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 12 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">7.5 折</div>
+              <div class="discount-type">普通民兵</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 322 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">7.5 折</div>
+              <div class="discount-type">工会会员</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 22 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">返 30%</div>
+              <div class="discount-type">金卡会员</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 22 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+        <div class="card discount-item-card">
+          <div class="discount-main-row">
+            <div class="discount-combination">
+              <div class="discount-rate">7.5 折</div>
+              <div class="discount-type">银卡会员</div>
+            </div>
+            <div class="service-count">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#f56c6c">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+              <span>服务 22 次</span>
+            </div>
+            <div class="discount-money">¥ 364.25元</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 定向优待卡片 -->
+      <div class="card scene-card">
+        <div class="scene-content">
+          <div class="scene-label">定向优待</div>
+          <div class="scene-value">已服务 3 家 &gt;</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
