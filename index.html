@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>待入住列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .page-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 44px;
+            background-color: #fff;
+            padding: 0 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header-back {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .header-back svg {
+            width: 20px;
+            height: 20px;
+            stroke: #333;
+        }
+
+        .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .header-right {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-right svg {
+            width: 20px;
+            height: 20px;
+            fill: #999;
+        }
+
+        .user-info-bar {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: #fff;
+            gap: 12px;
+        }
+
+        .role-tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .user-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            background-color: #fff;
+            gap: 10px;
+            border-top: 1px solid #f5f5f5;
+        }
+
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background-color: #f5f5f5;
+            border-radius: 20px;
+            padding: 8px 14px;
+            gap: 8px;
+        }
+
+        .search-box svg {
+            width: 16px;
+            height: 16px;
+            fill: #999;
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            color: #333;
+            min-width: 0;
+        }
+
+        .search-box input::placeholder {
+            color: #999;
+        }
+
+        .filter-dropdown {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .filter-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 12px;
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 16px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            border-color: #667eea;
+            color: #667eea;
+            background-color: #f0f2ff;
+        }
+
+        .filter-btn svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            transition: transform 0.2s;
+        }
+
+        .filter-btn.active svg {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 160px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            padding: 6px 0;
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 10px 16px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f5f7ff;
+        }
+
+        .dropdown-item.selected {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .dropdown-item.selected::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667eea' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .list-container {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .list-item {
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .list-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .item-content {
+            display: flex;
+            padding: 12px;
+            gap: 12px;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-image::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'%3E%3C/path%3E%3Cpolyline points='9 22 9 12 15 12 15 22'%3E%3C/polyline%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.8;
+        }
+
+        .item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .item-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+        }
+
+        .status-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .status-pending {
+            background-color: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .status-rejected {
+            background-color: #fff1f0;
+            color: #f5222d;
+        }
+
+        .item-applicant {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .item-applicant .phone {
+            color: #333;
+        }
+
+        .item-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .item-address {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #999;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-address svg {
+            width: 12px;
+            height: 12px;
+            fill: #f5222d;
+            flex-shrink: 0;
+        }
+
+        .item-address span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-distance {
+            font-size: 12px;
+            color: #fa8c16;
+            font-weight: 500;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .empty-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .dropdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 150;
+            display: none;
+        }
+
+        .dropdown-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="header">
+            <div class="header-back" onclick="history.back()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </div>
+            <div class="header-title">待入住列表</div>
+            <div class="header-right">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="5" cy="12" r="2"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <circle cx="19" cy="12" r="2"></circle>
+                </svg>
+            </div>
+        </div>
+
+        <div class="user-info-bar">
+            <span class="role-tag">运营总监</span>
+            <span class="user-name">刘大伟-13336987859</span>
+        </div>
+
+        <div class="filter-bar">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path>
+                </svg>
+                <input type="text" id="searchInput" placeholder="输入机构名称/管理员手机查找">
+            </div>
+            
+            <div class="filter-dropdown">
+                <button class="filter-btn" id="filterBtn" onclick="toggleDropdown(event)">
+                    <span id="filterText">全部-29</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <div class="dropdown-item selected" data-value="all" data-count="29" onclick="selectFilter(this)">全部-29</div>
+                    <div class="dropdown-item" data-value="service" data-count="3" onclick="selectFilter(this)">服务机构-3</div>
+                    <div class="dropdown-item" data-value="merchant" data-count="20" onclick="selectFilter(this)">商家门店-20</div>
+                    <div class="dropdown-item" data-value="station" data-count="1" onclick="selectFilter(this)">军人驿站-1</div>
+                    <div class="dropdown-item" data-value="community" data-count="2" onclick="selectFilter(this)">村居社区-2</div>
+                    <div class="dropdown-item" data-value="property" data-count="3" onclick="selectFilter(this)">物业公司-3</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dropdown-overlay" id="dropdownOverlay" onclick="closeDropdown()"></div>
+
+        <div class="list-container" id="listContainer">
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            <p>暂无数据</p>
+        </div>
+    </div>
+
+    <script>
+        const listData = [
+            {
+                type: 'service',
+                title: '某某服务机构全称',
+                status: 'pending',
+                statusText: '待审核',
+                applicant: '申请人：13335892658',
+                date: '2026-12-25 19:32',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13335892658'
+            },
+            {
+                type: 'service',
+                title: '某某服务机构全称',
+                status: 'rejected',
+                statusText: '已驳回',
+                applicant: '申请人：13699885569',
+                date: '2026-12-23 20:52',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13699885569'
+            },
+            {
+                type: 'merchant',
+                title: '某某商家门店简称',
+                status: 'pending',
+                statusText: '待审核',
+                applicant: '申请人：13335892658',
+                date: '2026-12-25 19:32',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13335892658'
+            },
+            {
+                type: 'station',
+                title: '某某军人驿站简称',
+                status: 'rejected',
+                statusText: '已驳回',
+                applicant: '申请人：13699885569',
+                date: '2026-12-23 20:52',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13699885569'
+            },
+            {
+                type: 'property',
+                title: '某某物业公司全称',
+                status: 'pending',
+                statusText: '待审核',
+                applicant: '申请人：13335892658',
+                date: '2026-12-25 19:32',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13335892658'
+            },
+            {
+                type: 'community',
+                title: '某县某街道某村村居社区',
+                status: 'rejected',
+                statusText: '已驳回',
+                applicant: '申请人：13699885569',
+                date: '2026-12-23 20:52',
+                address: '安徽省阜阳市阜南县某某、',
+                distance: '3.25Km',
+                phone: '13699885569'
+            }
+        ];
+
+        let currentFilter = 'all';
+        let searchKeyword = '';
+
+        function toggleDropdown(e) {
+            e.stopPropagation();
+            const btn = document.getElementById('filterBtn');
+            const menu = document.getElementById('dropdownMenu');
+            const overlay = document.getElementById('dropdownOverlay');
+            
+            const isOpen = menu.classList.contains('show');
+            if (isOpen) {
+                closeDropdown();
+            } else {
+                menu.classList.add('show');
+                btn.classList.add('active');
+                overlay.classList.add('show');
+            }
+        }
+
+        function closeDropdown() {
+            const btn = document.getElementById('filterBtn');
+            const menu = document.getElementById('dropdownMenu');
+            const overlay = document.getElementById('dropdownOverlay');
+            
+            menu.classList.remove('show');
+            btn.classList.remove('active');
+            overlay.classList.remove('show');
+        }
+
+        function selectFilter(item) {
+            const value = item.dataset.value;
+            const count = item.dataset.count;
+            
+            document.querySelectorAll('.dropdown-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+            item.classList.add('selected');
+            
+            currentFilter = value;
+            const textMap = {
+                'all': '全部',
+                'service': '服务机构',
+                'merchant': '商家门店',
+                'station': '军人驿站',
+                'community': '村居社区',
+                'property': '物业公司'
+            };
+            document.getElementById('filterText').textContent = textMap[value] + '-' + count;
+            
+            closeDropdown();
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById('listContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredData = listData;
+            
+            if (currentFilter !== 'all') {
+                filteredData = filteredData.filter(item => item.type === currentFilter);
+            }
+            
+            if (searchKeyword) {
+                const keyword = searchKeyword.toLowerCase();
+                filteredData = filteredData.filter(item => 
+                    item.title.toLowerCase().includes(keyword) || 
+                    item.phone.includes(keyword)
+                );
+            }
+            
+            if (filteredData.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'flex';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            const html = filteredData.map(item => `
+                <div class="list-item">
+                    <div class="item-content">
+                        <div class="item-image"></div>
+                        <div class="item-info">
+                            <div class="item-header">
+                                <div class="item-title">${item.title}</div>
+                                <span class="status-tag ${item.status === 'pending' ? 'status-pending' : 'status-rejected'}">${item.statusText}</span>
+                            </div>
+                            <div class="item-applicant">
+                                ${item.applicant}；${item.date}
+                            </div>
+                            <div class="item-bottom">
+                                <div class="item-address">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path>
+                                    </svg>
+                                    <span>${item.address}</span>
+                                </div>
+                                <span class="item-distance">${item.distance}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = html;
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            searchKeyword = e.target.value.trim();
+            renderList();
+        });
+
+        document.addEventListener('click', function(e) {
+            const dropdown = document.querySelector('.filter-dropdown');
+            if (!dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        });
+
+        renderList();
+    </script>
+</body>
+</html>
